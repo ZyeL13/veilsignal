@@ -103,12 +103,21 @@ export class ExecRateLimiter {
   }
 }
 
-export function createServer(state: DemoState, opts: { distDir?: string } = {}) {
+/**
+ * Reusable request handler (API + static frontend). Extracted from
+ * createServer so a serverless entry (api/index.ts on Vercel) can reuse
+ * the exact same routes, validation, rate limiting and sanitized errors.
+ * The handler owns its own ExecRateLimiter instance.
+ */
+export function createRequestHandler(
+  state: DemoState,
+  opts: { distDir?: string } = {},
+): (req: IncomingMessage, res: ServerResponse) => Promise<void> {
   const limiter = new ExecRateLimiter();
   const distDir =
     opts.distDir ?? join(fileURLToPath(new URL(".", import.meta.url)), "..", "frontend", "dist");
 
-  const server = createHttpServer(async (req, res) => {
+  return async (req, res) => {
     try {
       const url = new URL(req.url ?? "/", "http://localhost");
       const path = url.pathname;
@@ -285,8 +294,12 @@ export function createServer(state: DemoState, opts: { distDir?: string } = {}) 
           : "internal error";
       sendJson(res, 500, { error: safe });
     }
-  });
-  return server;
+  };
+}
+
+/** Node http server wrapping the shared request handler (local dev / npm start). */
+export function createServer(state: DemoState, opts: { distDir?: string } = {}) {
+  return createHttpServer(createRequestHandler(state, opts));
 }
 
 export function startServer(port: number): ReturnType<typeof createServer> {

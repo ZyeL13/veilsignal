@@ -15,5 +15,8 @@
   "dependencies": {
     "@terminal3/t3n-sdk": "^5.44.1",
     "tsx": "^4.23.15"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2"
   }
 }
