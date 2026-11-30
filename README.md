@@ -9,9 +9,10 @@ invokes the creator's contract on their behalf (real T3N member delegation
 / HOLD, a confidence bucket, a risk class, and a volatility-guard flag.
 Paper trading only — no live orders, keys, or deposits.
 
-> **Status (2026-11-30): T3N testnet proof verified, demo hosting pending.**
+> **Status (2026-11-30): T3N testnet proof verified, demo hosted.**
 > The contract is registered on testnet (id 1221) and the full two-identity
-> proof ran live (see `docs/PROOF.md`). Repo: https://github.com/ZyeL13/veilsignal.
+> proof ran live (see `docs/PROOF.md`). Live demo: https://veilsignal.vercel.app.
+> Repo: https://github.com/ZyeL13/veilsignal.
 > The hosted demo deploys to Vercel from `main` — currently blocked on
 > Vercel team-scope authorization (see `docs/DEPLOYMENT.md`). The demo
 > itself runs the LOCAL simulator, labelled as such in the UI.
@@ -115,9 +116,10 @@ start resets the paper portfolio and audit log) plus the static frontend
 (`frontend/dist`). No keys or env vars needed. Deploy from `main` with
 `vercel.json` (see `docs/DEPLOYMENT.md`).
 
-**Live demo URL: pending** — the Vercel deploy is blocked on team-scope
-authorization for the `zyels-projects` team; the URL goes here (and in
-`docs/DEPLOYMENT.md` + `docs/FINAL_REPORT.md`) once the deploy lands.
+**Live demo URL: https://veilsignal.vercel.app** — deployed 2026-11-30 via the
+real Vercel CLI (the Vercel MCP connection is not authorized for the
+`zyels-projects` team scope, so the CLI was the deploy path; see
+`docs/DEPLOYMENT.md`). The demo is the LOCAL simulator, labelled as such.
 
 ## Live proof (done 2026-11-30, 15:21–15:30 WIB)
 

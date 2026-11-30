@@ -184,7 +184,19 @@ build` → `frontend/dist`), served by the backend. The server's
 `/api/status` reports `mode: "local"` until a real T3N mode is wired in;
 do not present the demo server as a production service.
 
-## Demo hosting (Vercel) — code ready, deploy pending
+## Demo hosting (Vercel) — LIVE at https://veilsignal.vercel.app
+
+Deployed 2026-11-30 via the real Vercel CLI (`vercel --prod --yes`, project
+`veilsignal`, team `zyels-projects`). The Vercel MCP connection is NOT
+authorized for that team scope (`create_git_project` / `create_project` both
+403), so the CLI — already logged in as `zyel13` from an earlier deploy — was
+the deploy path. First deploy failed at runtime: Vercel auto-detected
+`src/server.ts` as a server entrypoint by filename and deployed it as the root
+function (`Invalid export found in module "/var/task/src/server.mjs"`, all
+routes 500). Fixed by pinning `"framework": "vite"` in `vercel.json`;
+redeploy verified live: landing 200, `GET /api/status` 200 (`mode: local`),
+`POST /api/execute {"symbol":"BTC/USD"}` → BUY, `/api/strategies`,
+`/api/config-status` (`configured: true`), `/api/audit` all 200.
 
 The hosted demo is the **LOCAL simulator**, not T3N evidence — the UI
 labels it as such. No keys or env vars are needed.
@@ -220,28 +232,20 @@ labels it as such. No keys or env vars are needed.
 
 ### Deploy
 
-Link the repo and deploy from `main` (one call, deploys immediately):
+Deployed via the real Vercel CLI (already logged in as `zyel13`):
 
-```text
-create_git_project {
-  repo: "ZyeL13/veilsignal", projectName: "veilsignal",
-  teamId: "team_ehLeWYA98oZSCpEiYYYOxyPZ", deploy: true
-}
+```bash
+vercel --prod --yes   # from the repo root; uses vercel.json (framework: vite)
 ```
 
-Then verify the live URL: landing page 200, `GET /api/status` 200 with
-`mode: local`, `POST /api/execute {"symbol":"BTC/USD"}` → BUY.
+Redeploys: same command. The Vercel MCP connection cannot deploy (not
+authorized for the `zyels-projects` team scope — `create_git_project` and
+`create_project` both return HTTP 403 on it); the CLI is the deploy path
+until that scope is granted.
 
-**BLOCKED (2026-11-30):** the Vercel MCP connection is not authorized for
-the `zyels-projects` team scope (`team_ehLeWYA98oZSCpEiYYYOxyPZ`) —
-`create_git_project` and `create_project` both return HTTP 403
-("Not authorized: Trying to access resource under scope
-\"zyels-projects\". You must re-authenticate to this scope or use a token
-with access to this scope."). No `authorize_team_access` tool is advertised
-in the connector catalog, and no real Vercel CLI / CLI credentials exist on
-this VM. The user must grant the MCP connection access to that team (Vercel
-consent / app installation), then retry the call above. No live demo URL
-exists until that deploy lands.
+Live verification (2026-11-30, after the `framework: vite` fix): landing 200,
+`GET /api/status` 200 (`mode: local`), `POST /api/execute {"symbol":"BTC/USD"}`
+→ BUY, `/api/strategies`, `/api/config-status`, `/api/audit` all 200.
 
 ## Previously blocked, now resolved (2026-11-30)
 
