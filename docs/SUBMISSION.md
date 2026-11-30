@@ -24,17 +24,19 @@ contract. Paper trading only — no live orders, keys, or deposits.
 | Item | Status |
 |---|---|
 | Rust TEE contract `veil-strategy` v0.1.0 | **Implemented locally** — built, 14/14 tests, component verified (198,935 B, sha256 `b631da8d…58fde`) |
-| TS backend (`src/`, simulator, paper, server) | **Implemented locally** — 33/33 tests |
-| Frontend (Vite/React, 5 pages) | **Implemented locally** — production build clean; not yet verified end-to-end against the live backend |
-| LOCAL two-identity PoC | **Verified locally** — 11/11 steps, `docs/PROOF.md` (LOCAL mode) |
-| Live server e2e | **Verified locally** — status/strategies/config-status, ETH SELL, revoke → 403, grant, BTC BUY, SOL HOLD, audit, paper, 0 leak matches |
-| Real T3N client (`src/t3/client.ts`) | **Implemented locally** — signatures verified against installed `.d.ts`; **not yet run against live T3N** |
-| Contract registered on T3N testnet | **Not deployed** — blocked on live proof (see below) |
-| Live two-identity proof on testnet | **Not implemented (pending)** — needs raw keys in a terminal + a real subscriber agent key |
-| Live org-delegation question resolved | **Not implemented (pending)** — only the live proof can answer it |
+| TS backend (`src/`, simulator, paper, server) | **Implemented locally** — 33/33 tests; request handler extracted for reuse by the Vercel serverless entry (`createRequestHandler`, `node src/server.ts` behavior unchanged) |
+| Frontend (Vite/React, 5 pages) | **Implemented locally** — production build clean; API-shape mismatches vs the server fixed in the client layer and validated against the live local server (strategies/audit/execute/grant/revoke normalization) |
+| LOCAL two-identity PoC | **Verified locally** — 11/11 steps, `docs/PROOF.md` (LOCAL mode, superseded by the live proof below) |
+| Live server e2e | **Verified locally** — status/strategies/config-status, ETH SELL, revoke → 403, grant, BTC BUY, SOL HOLD, audit, paper, 0 leak matches; serverless handler simulated with fake req/res (status 200 local, execute BUY) |
+| Real T3N client (`src/t3/client.ts`) | **Implemented locally, exercised live via the standalone proof script** — register/maps/store/grant/invoke/revoke all ran against testnet with the client's verified SDK calls; `client.ts` itself was not executed as a module |
+| Contract registered on T3N testnet | **Deployed** — `z:da8e2c09f12f528feddf677d92d499b8c9a1d0a4:veil-strategy`, id 1221, v0.1.0 |
+| Live two-identity proof on testnet | **Verified on T3N testnet** — 2026-11-30 15:21–15:30 WIB, `docs/PROOF.md` (ungranted invoke 403, granted BTC/USD BUY, delegated `store-config` 403, revoke → 403) |
+| Live org-delegation question resolved | **Resolved** — member grant alone sufficed; no org-delegation grant needed |
+| Demo hosting (Vercel) | **Not deployed** — code ready (`vercel.json`, `api/index.ts`, esbuild bundle); deploy blocked on Vercel team-scope authorization, see `docs/DEPLOYMENT.md` |
 
-Nothing in this repo claims a live T3N result. Every local result is
-labelled LOCAL; `docs/PROOF.md` carries its mode in the header.
+Live T3N results are claimed only where observed on testnet
+(`docs/PROOF.md`, request IDs for every step). The hosted demo itself is
+LOCAL simulation, labelled as such in the UI; it is not T3N evidence.
 
 ## Repo layout
 
@@ -61,8 +63,13 @@ veilsignal/
 │   ├── README.md            # build, artifact, verification
 │   └── target/wasm32-wasip2/release/veil_strategy.wasm   # 198,935 B
 ├── frontend/                # Vite + React + TS (5 pages, LOCAL/T3N mode badge)
+├── api/
+│   └── index.ts             # Vercel serverless entry for /api/* (reuses src/server.ts handler)
+├── vercel.json              # frontend build + esbuild bundle + /api/* rewrite
 ├── scripts/
-│   └── prove-two-identity.mjs   # 11-step PoC, writes docs/PROOF.md (mode-labelled)
+│   ├── prove-two-identity.mjs   # 11-step PoC, writes docs/PROOF.md (mode-labelled)
+│   ├── live-proof-creator.mjs   # standalone Termux creator steps (register/maps/store/grant/revoke)
+│   └── build-api.mjs            # esbuild-bundles src/server.ts → api/server.bundle.mjs (gitignored)
 ├── tests/                   # 33 TS tests (strategy, simulator, paper, API)
 └── docs/
     ├── RECON_NOTES.md               # full verbatim recon (14 sections)
@@ -92,18 +99,17 @@ curl -X POST localhost:5174/api/execute -H 'Content-Type: application/json' \
 
 Full observed outputs are in `docs/TESTING.md`.
 
-## What remains before the live proof
+## What remains before submission
 
-1. Raw keys in a terminal: the SDK signer needs the creator key in the
-   process environment (`export T3N_API_KEY="..."`). The vault holds the
-   keys but cannot feed the signer.
-2. A real subscriber agent API key (`t3n_key_...`): two claim-page
-   developer keys exist, but the subscriber org + agent still need to be
-   created (a dashboard/browser task is in progress as of 2026-11-30) and
-   the agent key stored via the Secure Vault.
-3. Run `node scripts/prove-two-identity.mjs` with both keys set; it
-   regenerates `docs/PROOF.md` labelled T3N testnet and resolves the
-   org-delegation open question empirically.
+1. **Demo hosting (Vercel)** — code is ready (`vercel.json`, `api/index.ts`,
+   `scripts/build-api.mjs`); the deploy is blocked on Vercel team-scope
+   authorization for the `zyels-projects` team (see `docs/DEPLOYMENT.md`).
+   Once access is granted, one `create_git_project` call deploys from
+   `main`; verify landing 200, `GET /api/status` 200 (`mode: local`),
+   `POST /api/execute {"symbol":"BTC/USD"}` → BUY, then record the live
+   URL in `docs/DEPLOYMENT.md`, `docs/FINAL_REPORT.md` and `README.md`.
+2. **Submit the grant** — repo is public at
+   https://github.com/ZyeL13/veilsignal; nothing submitted yet.
 
 ## Design decisions worth noting
 

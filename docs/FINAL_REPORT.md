@@ -19,9 +19,10 @@ The creator grants and revokes per function, and every call lands in an audit lo
 |---|---|
 | Rust WASM contract (`tee-contract/`) | **Implemented locally, verified locally** |
 | TypeScript backend (`src/`, simulator + real T3N client) | **Implemented locally, verified locally** |
-| Frontend (`frontend/`, Vite + React + TS) | **Implemented locally, verified locally** (production build clean, served 200; no browser click-through yet) |
+| Frontend (`frontend/`, Vite + React + TS) | **Implemented locally, verified locally** (production build clean, served 200; API-shape mismatches vs the server fixed in the client layer 2026-11-30 and validated against the live local server — strategies/audit/execute/grant/revoke; no browser click-through yet) |
 | Two-identity cross-tenant proof on real T3N testnet | **Verified on T3N testnet** — full cycle 2026-11-30 15:21–15:30 WIB, see `docs/PROOF.md` |
 | Deployment (contract registered on testnet) | **Deployed** — contract `z:da8e2c09f12f528feddf677d92d499b8c9a1d0a4:veil-strategy`, id 1221, v0.1.0 |
+| Demo hosting (Vercel) | **Not deployed** — code ready (`vercel.json`, `api/index.ts`, esbuild bundle); deploy blocked 2026-11-30 on Vercel team-scope authorization, see `docs/DEPLOYMENT.md` |
 | Live orders / real funds | **Not implemented** — out of scope by design (paper trading only) |
 
 Nothing in this repo is labelled as T3N evidence unless it was observed on testnet.
@@ -129,10 +130,19 @@ real contract would fail. Documented in `tee-contract/README.md` and `docs/SECUR
 
 ## What is still not done
 
-- **Submission to the grant program** — the repo has no remote and nothing has
-  been submitted anywhere yet. The deliverable is the repo + this report.
-- **Public GitHub push + frontend hosting** — not done; the frontend was served
-  locally only (port 5174) and has had no browser click-through yet.
+- **Submission to the grant program** — nothing has been submitted anywhere
+  yet. The deliverable is the repo + this report.
+- **Public GitHub push** — done 2026-11-30: https://github.com/ZyeL13/veilsignal
+  (47/47 files on `main`, plus the Vercel-hosting commit `092cc418`).
+- **Demo hosting (Vercel)** — code ready, deploy blocked: the Vercel MCP
+  connection is not authorized for the `zyels-projects` team scope
+  (`team_ehLeWYA98oZSCpEiYYYOxyPZ`) — `create_git_project` and
+  `create_project` both return HTTP 403 on that scope (2026-11-30). The
+  user must grant the connection access to that team (Vercel consent / app
+  installation); then one call creates the project and deploys from `main`:
+  `create_git_project { repo: "ZyeL13/veilsignal", projectName: "veilsignal",
+  teamId: "team_ehLeWYA98oZSCpEiYYYOxyPZ", deploy: true }`. No live demo
+  URL exists until that deploy lands.
 - **Activity-log read-back on testnet** — the live proof verified the
   authorization behavior end to end, but no `getActivityLog` read was taken
   after the cycle; the audit trail in `docs/PROOF.md` is the request-ID record.

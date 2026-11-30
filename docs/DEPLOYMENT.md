@@ -1,10 +1,12 @@
 # VeilSignal — Deployment
 
-How to deploy VeilSignal on Terminal 3 testnet. **Nothing in this document
-has been executed against live T3N yet** — the steps are the documented
-flow (see `TECHNICAL_RECONNAISSANCE.md`) implemented in
-`src/t3/client.ts`, and the "still blocked" section at the end is the honest
-state as of 2026-11-30.
+How to deploy VeilSignal on Terminal 3 testnet. The live T3N proof is
+**DONE** (2026-11-30, 15:21–15:30 WIB): contract
+`z:da8e2c09f12f528feddf677d92d499b8c9a1d0a4:veil-strategy`, id **1221**,
+registered, maps created, config stored, ungranted invoke → 403,
+grant → BTC/USD BUY, delegated `store-config` → 403, revoke → 403.
+Full evidence in `docs/PROOF.md` (request IDs for every step). The
+org-delegation open question is answered: the member grant alone sufficed.
 
 ## Prerequisites
 
@@ -182,25 +184,79 @@ build` → `frontend/dist`), served by the backend. The server's
 `/api/status` reports `mode: "local"` until a real T3N mode is wired in;
 do not present the demo server as a production service.
 
-## Still blocked (as of 2026-11-30)
+## Demo hosting (Vercel) — code ready, deploy pending
+
+The hosted demo is the **LOCAL simulator**, not T3N evidence — the UI
+labels it as such. No keys or env vars are needed.
+
+- `vercel.json`: build command installs + builds the frontend, then runs
+  `node scripts/build-api.mjs`; `outputDirectory: frontend/dist`; rewrite
+  `/api/(.*)` → `/api/index` (Vercel preserves the original request path
+  through the rewrite, so the handler routes `/api/status`, `/api/execute`,
+  etc. as usual).
+- `api/index.ts`: the serverless entry. It reuses the exact request handler
+  from `src/server.ts` (`createRequestHandler`, extracted so local
+  `node src/server.ts` behavior is unchanged) with **one module-level demo
+  state** (`createDemoState()`) reused across warm invocations.
+- `scripts/build-api.mjs`: esbuild-bundles `src/server.ts` (+ simulator,
+  strategy, fixtures, paper) into `api/server.bundle.mjs` (gitignored).
+  Pre-bundling is deliberate: Vercel's built-in TS compilation cannot be
+  relied on for this repo's explicit `.ts` import specifiers.
+- **Per-instance state (honest caveat):** a cold start re-bootstraps the
+  demo state — the grant is pre-applied at bootstrap so execute works, but
+  the paper portfolio and audit log reset on cold start. Two concurrent
+  instances do not share state. This is fine for a demo; it is not a
+  production backend.
+- Frontend/server shape fixes (2026-11-30): the client layer in
+  `frontend/src/api.ts` normalizes the server's wrapped responses
+  (`{strategies: [...]}`, `{entries: [...]}`, `{result, paper}`) and the
+  snake_case strategy fields into the typed client shapes; it also maps
+  `paper.pnl: null → 0` (BUY realises nothing yet) and the position object
+  to a qty number — without these, the first BUY crashed the Terminal tab
+  (`fmtUsd(null)`) and the Marketplace tab rendered nothing. Validated
+  against the live local server (`/tmp/e2e-check.mjs` output in the hosting
+  run, plus `npm test` 33/33 and the simulated serverless handler:
+  `GET /api/status` 200 `mode: local`, `POST /api/execute BTC/USD` → BUY).
+
+### Deploy
+
+Link the repo and deploy from `main` (one call, deploys immediately):
+
+```text
+create_git_project {
+  repo: "ZyeL13/veilsignal", projectName: "veilsignal",
+  teamId: "team_ehLeWYA98oZSCpEiYYYOxyPZ", deploy: true
+}
+```
+
+Then verify the live URL: landing page 200, `GET /api/status` 200 with
+`mode: local`, `POST /api/execute {"symbol":"BTC/USD"}` → BUY.
+
+**BLOCKED (2026-11-30):** the Vercel MCP connection is not authorized for
+the `zyels-projects` team scope (`team_ehLeWYA98oZSCpEiYYYOxyPZ`) —
+`create_git_project` and `create_project` both return HTTP 403
+("Not authorized: Trying to access resource under scope
+\"zyels-projects\". You must re-authenticate to this scope or use a token
+with access to this scope."). No `authorize_team_access` tool is advertised
+in the connector catalog, and no real Vercel CLI / CLI credentials exist on
+this VM. The user must grant the MCP connection access to that team (Vercel
+consent / app installation), then retry the call above. No live demo URL
+exists until that deploy lands.
+
+## Previously blocked, now resolved (2026-11-30)
 
 1. **Raw keys in a terminal.** The SDK's local signer needs the raw creator
-   key in the process environment at run time. The Secure Vault holds both
-   keys safely, but the vault cannot feed the signer — the live proof can
-   only run from a terminal where the operator exports the keys
-   themselves. Never paste a key in chat to work around this.
-2. **A real subscriber agent key.** Two claim-page developer keys exist
-   (creator + subscriber tenant identities), but no org agent has been
-   created yet, so no `t3n_key_...` exists. A browser task is in progress
-   (2026-11-30) to create the subscriber org + agent via the T3N dashboard;
-   the resulting agent key must be stored via the Secure Vault reconnect
-   form before the live proof can run.
-3. **The org-delegation open question** can only be answered by the live
-   proof with two separate keys/orgs (see `TECHNICAL_RECONNAISSANCE.md`
-   §13.1).
+   key in the process environment at run time. The live proof ran from the
+   operator's own Termux terminal with the key exported there; the vault
+   cannot feed the signer. Never paste a key in chat to work around this.
+2. **A real subscriber agent key.** Created via the Termux CLI: org
+   `did:t3n:3b8805eed7…`, agent `did:t3n:3b10c3ff…`, funded 5,000,000
+   credits (tx seq_no 25813); the `t3n_key_...` API key is stored in the
+   Secure Vault (`custom.terminal3-agent`) and verified live via `whoami`.
+3. **The org-delegation open question** — answered by the live proof: the
+   member grant alone sufficed; no org-delegation grant was needed.
 4. **Contract registration size cap** is unpublished; VeilSignal's artifact
-   (198,935 bytes) is below EscrowLens's proven 202,440-byte registration,
-   but the cap itself is unknown.
+   (198,935 bytes) registered fine (id 1221).
 
 ## Rollback / re-deploy
 

@@ -9,12 +9,12 @@ invokes the creator's contract on their behalf (real T3N member delegation
 / HOLD, a confidence bucket, a risk class, and a volatility-guard flag.
 Paper trading only — no live orders, keys, or deposits.
 
-> **Status (2026-11-30): LOCAL verified, T3N testnet proof pending.**
-> The contract, backend, frontend, and LOCAL two-identity PoC are built
-> and tested. The real T3N client is implemented but untested live, and
-> nothing is deployed on testnet yet. The live proof is blocked on raw keys
-> in a terminal (for SIWE signing) and a real subscriber agent key. See
-> `docs/SUBMISSION.md` for the five-level status table.
+> **Status (2026-11-30): T3N testnet proof verified, demo hosting pending.**
+> The contract is registered on testnet (id 1221) and the full two-identity
+> proof ran live (see `docs/PROOF.md`). Repo: https://github.com/ZyeL13/veilsignal.
+> The hosted demo deploys to Vercel from `main` — currently blocked on
+> Vercel team-scope authorization (see `docs/DEPLOYMENT.md`). The demo
+> itself runs the LOCAL simulator, labelled as such in the UI.
 
 ## How it works
 
@@ -105,16 +105,29 @@ SPEC.md            frozen build spec
 - `docs/TESTING.md` — exact test commands and observed results
 - `docs/DEPLOYMENT.md` — testnet deploy steps + what is still blocked
 - `docs/SUBMISSION.md` — grant-submission summary and status table
-- `docs/PROOF.md` — generated PoC output (LOCAL mode until live keys exist)
+- `docs/PROOF.md` — live T3N testnet proof (VERIFIED ON T3N TESTNET, request IDs per step)
 
-## Live proof (pending)
+## Live demo (Vercel)
 
-```bash
-export T3N_API_KEY="..."                # creator signing key, own terminal only
-export T3N_SUBSCRIBER_AGENT_KEY="..."   # subscriber agent apiKey (t3n_key_...)
-node scripts/prove-two-identity.mjs     # regenerates docs/PROOF.md, T3N mode
-```
+The demo is the LOCAL simulator served as a Vercel serverless function
+(`api/index.ts`, one module-level demo state per warm instance — a cold
+start resets the paper portfolio and audit log) plus the static frontend
+(`frontend/dist`). No keys or env vars needed. Deploy from `main` with
+`vercel.json` (see `docs/DEPLOYMENT.md`).
 
-Keys are stored in the Secure Vault only and never pasted in chat. The
-vault cannot feed the SDK signer, so the live proof needs the raw keys
-exported in the operator's own terminal.
+**Live demo URL: pending** — the Vercel deploy is blocked on team-scope
+authorization for the `zyels-projects` team; the URL goes here (and in
+`docs/DEPLOYMENT.md` + `docs/FINAL_REPORT.md`) once the deploy lands.
+
+## Live proof (done 2026-11-30, 15:21–15:30 WIB)
+
+Contract `z:da8e2c09f12f528feddf677d92d499b8c9a1d0a4:veil-strategy`, id 1221,
+on T3N testnet. Full cycle verified live: ungranted invoke → 403
+`member_delegation_not_found`, grant → BTC/USD BUY (execution
+`7f5e25ffe72bcd46`, no config values in the result), delegated
+`store-config` → 403 `function_not_delegated`, revoke → invoke 403 again.
+The member grant alone sufficed — no org-delegation grant needed. Full
+evidence with request IDs: `docs/PROOF.md`. To reproduce the creator-side
+steps, see `scripts/live-proof-creator.mjs` (runs in the operator's own
+terminal with the creator key exported; keys are stored in the Secure Vault
+only and never pasted in chat).
