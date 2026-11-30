@@ -1,0 +1,11 @@
+# Dependencies
+node_modules/
+# Build outputs
+dist/
+target/
+*.tsbuildinfo
+# Environment / secrets (never commit real keys)
+.env
+.env.local
+# Logs
+*.log
