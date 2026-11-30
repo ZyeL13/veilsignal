@@ -1,0 +1,43 @@
+package z:veil-strategy@0.1.0;
+
+// tenant-base only: no HTTP, so a sealed strategy configuration can never
+// leave the enclave through this contract. Market data arrives as validated
+// call input; only a minimized signal leaves.
+//
+// WIT identifiers reject `_`, so the exported function names are
+// kebab-case on the wire (e.g. `store-config`). wit-bindgen maps them
+// to snake_case Rust methods. Callers MUST pass the kebab-case name
+// as `function_name` — see README.md "Function names" (deviation
+// from SPEC.md, which lists snake_case names).
+world veil-strategy {
+
+  import host:tenant/tenant-context@2.0.0;
+
+  import host:interfaces/logging@2.4.0;
+
+  import host:interfaces/kv-store@2.4.0;
+
+  export contracts;
+
+}
+
+interface contracts {
+
+  // Uniform 3-field envelope used by every node-callable contract.
+  //   input        — JSON arguments for this function, as bytes
+  //   user-profile — None for tenant contracts (profile is resolved host-side)
+  //   context      — node-minted DynamicContext (trusted), as bytes
+  record generic-input {
+    input:        option<list<u8>>,
+    user-profile: option<list<u8>>,
+    context:      option<list<u8>>,
+  }
+
+  get-public-metadata:   func(req: generic-input) -> result<list<u8>, string>;
+  store-config:          func(req: generic-input) -> result<list<u8>, string>;
+  evaluate-strategy:     func(req: generic-input) -> result<list<u8>, string>;
+  get-execution-summary: func(req: generic-input) -> result<list<u8>, string>;
+  validate-subscription: func(req: generic-input) -> result<list<u8>, string>;
+  forget-config:         func(req: generic-input) -> result<list<u8>, string>;
+
+}
