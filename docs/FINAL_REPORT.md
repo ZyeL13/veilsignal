@@ -130,8 +130,11 @@ real contract would fail. Documented in `tee-contract/README.md` and `docs/SECUR
 
 ## What is still not done
 
-- **Submission to the grant program** — nothing has been submitted anywhere
-  yet. The deliverable is the repo + this report.
+- **Submission to the grant program** — SUBMITTED 2026-12-02 ~10:57 WIB to
+  the Terminal 3 Build+Scale Agent Micro Grant on DoraHacks, status
+  **Under Review** (track "T3N integrated agent with the most traction",
+  tag Crypto/Web3; video https://www.youtube.com/watch?v=cq-l5O-Xm0k).
+  The Build can still be edited before judging.
 - **Public GitHub push** — done 2026-11-30: https://github.com/ZyeL13/veilsignal
   (47/47 files on `main`, plus the Vercel-hosting commit `092cc418`).
 - **Demo hosting (Vercel)** — LIVE 2026-11-30: https://veilsignal.vercel.app

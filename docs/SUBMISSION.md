@@ -99,17 +99,19 @@ curl -X POST localhost:5174/api/execute -H 'Content-Type: application/json' \
 
 Full observed outputs are in `docs/TESTING.md`.
 
-## What remains before submission
+## Submission — DONE 2026-12-02 ~10:57 WIB
 
-1. **Demo hosting (Vercel)** — code is ready (`vercel.json`, `api/index.ts`,
-   `scripts/build-api.mjs`); the deploy is blocked on Vercel team-scope
-   authorization for the `zyels-projects` team (see `docs/DEPLOYMENT.md`).
-   Once access is granted, one `create_git_project` call deploys from
-   `main`; verify landing 200, `GET /api/status` 200 (`mode: local`),
-   `POST /api/execute {"symbol":"BTC/USD"}` → BUY, then record the live
-   URL in `docs/DEPLOYMENT.md`, `docs/FINAL_REPORT.md` and `README.md`.
-2. **Submit the grant** — repo is public at
-   https://github.com/ZyeL13/veilsignal; nothing submitted yet.
+Submitted to the Terminal 3 Build+Scale Agent Micro Grant on DoraHacks
+(https://dorahacks.io/hackathon/t3-build-scale-grant/detail) as ZyeL13.
+Status: **Under Review**, track "T3N integrated agent with the most
+traction", tag Crypto/Web3. Confirmation: "Build Submitted! Your Build
+VeilSignal has been submitted to hackathon Terminal 3 Build+Scale Agent Micro
+Grant and is now under review. You can still edit this Build before
+judging." No submission ID was displayed. Demo video:
+https://www.youtube.com/watch?v=cq-l5O-Xm0k (@0xzyel, Public). Live demo:
+https://veilsignal.vercel.app. Note: the tag picker is single-select, so only
+Crypto/Web3 was applied (AI was not). Judging is 80% traction + 20%
+visibility; deadline 2026-12-24 22:59 WIB.
 
 ## Design decisions worth noting
 
